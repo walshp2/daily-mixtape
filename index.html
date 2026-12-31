@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daily Mixtape Beta</title>
+<meta name="claude:search" content="A daily music guessing game. You see the theme of a mixtape and four track titles as blank letters, then name each song, with hints for the year, the artist and the first letter of each word. Orange page with an illustrated cassette and a white track card. Similar to Wordle or hangman for song titles.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Permanent+Marker&display=swap">
+<style>
+:root{color-scheme:light;--bg:#ff7d3b;--ink:#2a1420;--card:#fffdf8;--line:#e3d8d2;--soft:#6d5560;--hot:#c81e5b;--pale:#ffe9dc}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:8px;border:2px solid var(--ink);background:none;font-weight:600;padding:6px 16px}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+main{max-width:1120px;margin:auto;padding:24px 16px 40px;display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:880px){main{grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:40px;padding-top:48px}.left{position:sticky;top:40px;align-self:start}}
+h1{font-size:32px;line-height:1.05;margin:0 0 4px;font-weight:800}
+.left>p{margin:0 0 16px}
+.tape{display:block;width:100%;max-width:480px;margin:auto}
+.theme{font:26px 'Permanent Marker',cursive;fill:var(--ink)}
+.reel{transform-box:fill-box;transform-origin:center}
+.spin .reel{animation:s 1.4s ease-in-out}
+@keyframes s{to{transform:rotate(-360deg)}}
+.left details{max-width:480px;margin:12px auto 0}
+summary{font-weight:600;cursor:pointer;padding:10px 0}
+.left ul{margin:0;padding-left:20px}
+/* Single column: a small cassette sits left of the title. */
+@media(max-width:879.98px){
+main{padding-top:20px;gap:12px}
+.left{display:grid;grid-template-columns:clamp(100px,28vw,168px) minmax(0,1fr);column-gap:16px}
+.tape{grid-column:1;grid-row:1/3;align-self:center;margin:0}
+.theme{font-size:34px}
+.left h1{grid-column:2;grid-row:1;align-self:end;font-size:clamp(25px,7.4vw,32px)}
+.left>p{grid-column:2;grid-row:2;align-self:start;margin:0;line-height:1.4}
+.left details{grid-column:1/-1;max-width:none;margin:6px 0 0}
+}
+</style>
+<main>
+<section class="left">
+<h1>Daily Mixtape Beta</h1>
+<p id="sub">Four songs, one theme. Name every track.</p>
+<svg class="tape" id="tape" viewBox="0 0 480 304" role="img" aria-labelledby="tt"><title id="tt">Cassette</title>
+<rect x="6" y="12" width="468" height="290" rx="18" fill="#c9501b"/>
+<rect x="4" y="2" width="468" height="290" rx="18" fill="#2a1420"/>
+<rect x="6" y="4" width="464" height="5" rx="3" fill="#5a3547"/>
+<rect x="30" y="24" width="416" height="194" rx="10" fill="#fffdf8"/>
+<path d="M30 172h416v36a10 10 0 0 1-10 10H40a10 10 0 0 1-10-10z" fill="#c81e5b"/>
+<path d="M30 160h416v12H30z" fill="#ffc23d"/>
+<path d="M50 78h376" stroke="#d9cbc4" stroke-width="2"/>
+<text id="theme" class="theme" x="238" y="68" text-anchor="middle"></text>
+<rect x="108" y="98" width="260" height="88" rx="44" fill="#2a1420"/>
+<rect x="190" y="112" width="96" height="60" rx="5" fill="#8a5a49"/>
+<clipPath id="w"><rect x="190" y="112" width="96" height="60" rx="5"/></clipPath>
+<g clip-path="url(#w)"><circle id="ra" cx="152" cy="142" fill="#3d1f2d"/><circle id="rb" cx="324" cy="142" fill="#3d1f2d"/></g>
+<g id="hubs"></g>
+<path d="M96 292l16-52h252l16 52z" fill="#452636"/><path d="M112 240h252l1 4H111z" fill="#6d4657"/>
+<g fill="#ff7d3b"><circle cx="150" cy="272" r="9"/><circle cx="326" cy="272" r="9"/><rect x="196" y="264" width="14" height="14" rx="3"/><rect x="266" y="264" width="14" height="14" rx="3"/></g>
+<g fill="#8b6677"><circle cx="20" cy="18" r="5"/><circle cx="456" cy="18" r="5"/><circle cx="20" cy="276" r="5"/><circle cx="456" cy="276" r="5"/></g>
+</svg>
+<details><summary>How to play</summary><ul>
+<li>All four songs fit the theme on the label. You get four guesses.</li>
+<li>Pick any track and type. Fill in as much of the tape as you like, blanks and all. Enter moves to the next track.</li>
+<li>Guess checks every track at once. Letters in the right spot stay, and your typing skips over them.</li>
+<li>Each guess also plays a hint for the whole tape: years, then artists, then first letters.</li>
+<li>A track is worth 4 points on the first guess, then 3, 2 and 1. The Hint button plays a hint without checking, and uses up a guess.</li></ul></details>
+</section>
+<style>
+.card{background:var(--card);border-radius:12px;box-shadow:0 8px 0 #c9501b;align-self:start;display:flex;flex-direction:column;overflow:hidden}
+.card header{order:-1;display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:16px 20px 10px;border-bottom:2px solid var(--ink)}
+h2{font:24px/1.15 'Permanent Marker',cursive;margin:0}
+#score{font-weight:800;white-space:nowrap}
+ol{display:contents;list-style:none}
+.row{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:4px 10px;width:100%;padding:13px 20px;border-bottom:1px solid var(--line);align-items:center}
+.row:focus-visible{outline:3px solid var(--hot);outline-offset:-3px}
+.row.on{background:var(--pale)}
+.num{font-weight:800}
+.title{display:flex;flex-wrap:wrap;gap:8px 16px}
+.word{display:inline-flex;gap:3px}
+.l{width:20px;height:28px;border-bottom:3px solid var(--ink);text-align:center;font-weight:800;font-size:19px;line-height:26px}
+.l.given{color:var(--hot)}.p{font-weight:800;font-size:19px;line-height:26px}
+.won .l{border-color:transparent;width:auto;min-width:10px}.lost .l{border-color:transparent;width:auto;min-width:10px;color:var(--soft)}
+.won .word,.lost .word{gap:1px}
+.pts{font-weight:800;font-size:15px}
+.facts{grid-column:2/-1;font-size:15px;color:var(--soft)}
+form{order:98;position:relative;padding:8px 20px 20px;display:grid;gap:4px}
+form .go{width:100%;min-height:52px;font-size:18px}
+/* The real input stays in the page, unseen, so phones open their keyboard. */
+#guess{position:absolute;left:20px;top:0;width:1px;height:24px;padding:0;border:0;opacity:0;pointer-events:none}
+.l.cur{background:#fff;border-color:var(--hot);animation:blink 1.1s steps(2,jump-none) infinite}
+@keyframes blink{50%{background:#ffc9ae}}
+.touch{display:none}@media(hover:none){.touch{display:inline}.mouse{display:none}}
+.go{background:var(--ink);color:#fff}
+#hints{order:-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:12px 20px;border-bottom:1px solid var(--line)}
+#hint{flex:1 1 230px}
+#worth{font-size:15px;color:var(--soft)}
+#msg{margin:0 0 8px;min-height:24px;font-weight:600}
+label{font-size:15px;color:var(--soft);cursor:pointer;padding:6px 0}
+#end{order:99;padding:18px 20px 22px}
+#end p{margin:0 0 14px}#big{font-size:44px;font-weight:800;line-height:1}
+.acts{display:flex;flex-wrap:wrap;gap:10px}
+#shareText{width:100%;margin-top:12px;border:1px solid var(--line);border-radius:8px;padding:10px;white-space:pre-wrap;font:15px/1.5 Figtree,sans-serif}
+.box{max-width:1120px;margin:auto;padding:0 16px 48px}
+.box h3{margin:0 0 10px;font-size:20px}
+#tapes{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr))}
+#tapes button{text-align:left;background:var(--ink);color:#fff;padding:10px 14px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+#tapes button[aria-current=true]{background:var(--card);color:var(--ink)}
+#tapes span:last-child{font-size:14px;font-weight:400;white-space:nowrap}
+</style>
+<section class="card" aria-label="Tracklist">
+<header><h2 id="name"></h2><span id="score"></span></header>
+<div id="hints"><button type="button" id="hint"></button><span id="worth"></span></div>
+<ol id="list"></ol>
+<form id="form" autocomplete="off">
+<label for="guess"><span class="mouse">Just start typing. Enter moves to the next track.</span><span class="touch">Tap a track to type</span></label>
+<input id="guess" type="text" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="next" autocapitalize="off">
+<p id="msg" aria-live="polite"></p>
+<button type="button" class="go" id="check">Guess</button>
+</form>
+<div id="end" hidden><div id="big"></div><p id="verdict"></p>
+<div class="acts"><button class="go" id="share">Copy result</button></div>
+<div id="shareText"></div></div>
+</section>
+</main>
+<!-- Hidden: the list of all tapes. Remove "hidden" to bring it back. -->
+<section class="box" hidden><h3>Shoebox</h3><div id="tapes"></div></section>
+<script src="tapes.js"></script>
+<script>
+{
+// The themes and songs (TAPES) are in tapes.js.
+const $=i=>document.getElementById(i),isL=c=>/[a-z0-9]/i.test(c),norm=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'');
+const NEXT=['Hint 1: show all years','Hint 2: show all artists','Hint 3: show all first letters'];
+const n=new Date(),day=Math.round((Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())-Date.UTC(2026,11,29))/864e5);
+const today=((day%TAPES.length)+TAPES.length)%TAPES.length;
+const dateOf=i=>new Date(n.getFullYear(),n.getMonth(),n.getDate()+i-today).toLocaleDateString('en-US',{month:'short',day:'numeric'});
+let saved={},cur=today,act=0;
+const fresh=()=>TAPES[0].tracks.map(()=>({h:0,s:''}));
+try{saved=JSON.parse(localStorage.getItem('mixtape-v1'))||{}}catch(e){}
+// Hints belong to the tape: unsolved tracks always share one level, solved tracks keep the level they were solved at.
+const st=i=>{const S=saved[TAPES[i].id]||(saved[TAPES[i].id]=fresh()),left=(S.length=4,S.filter(t=>!t.s)),h=Math.max(0,...left.map(t=>t.h));left.forEach(t=>t.h=h);return S};
+const nextHint=()=>st(cur).forEach(t=>{if(!t.s)t.h++});
+const save=()=>{try{localStorage.setItem('mixtape-v1',JSON.stringify(saved))}catch(e){}};
+const pts=t=>t.s==='won'?4-t.h:0,total=i=>st(i).reduce((a,t)=>a+pts(t),0),done=i=>st(i).every(t=>t.s);
+const say=m=>$('msg').textContent=m;
+
+// Letter cells of a title. A cell is locked by the first-letter hint or by a guess that got it right (t.k holds those positions).
+const cells=(title,t)=>{let n=0;return title.split(' ').flatMap(w=>[...norm(w)].map((c,i)=>({c,lock:!!t.k?.includes(n++)||(t.h>2&&!i)})))};
+const open=(title,t)=>cells(title,t).filter(x=>!x.lock).length;
+// Typing goes only into unlocked blanks.
+const fit=(v,title,t)=>norm(v).slice(0,open(title,t));
+const whole=(v,title,t)=>{const q=[...v];return cells(title,t).map(x=>x.lock?x.c:q.shift()||'_').join('')};
+function blanks(title,t,typed,on){
+  const q=[...typed],C=cells(title,t);let n=0,cur=on;
+  return title.split(' ').map(w=>'<span class="word">'+[...w].map(c=>{
+    if(!isL(c))return `<span class="p">${c}</span>`;
+    const x=C[n++];
+    if(t.s)return `<span class="l">${c}</span>`;
+    if(x.lock)return `<span class="l given">${c.toUpperCase()}</span>`;
+    if(q.length)return `<span class="l">${q.shift().toUpperCase()}</span>`;
+    const here=cur?' cur':'';cur=false;return `<span class="l${here}"></span>`;
+  }).join('')+'</span>').join('');
+}
+function aria(title,t){if(t.s)return title;const C=cells(title,t);return title.split(' ').map(w=>{const p=C.splice(0,norm(w).length);return p.length+' letters'+(p.some(x=>x.lock)?': '+p.map(x=>x.lock?x.c:'blank').join(' '):'')}).join(', ')}
+function draw(){
+  const T=TAPES[cur],S=st(cur),over=done(cur);
+  $('theme').textContent=$('name').textContent=T.theme;
+  $('tt').textContent='Cassette labelled '+T.theme;
+  $('sub').textContent=(cur===today?"Today's tape. ":'')+'Four songs, one theme. Name every track.';
+  $('score').textContent=total(cur)+' / 16';
+  $('list').innerHTML=T.tracks.map(([title,artist,year],i)=>{const t=S[i],f=[];
+    if(t.h>0||t.s)f.push(year);if(t.h>1||t.s)f.push(artist);
+    return `<li style="order:${i*2}"><button type="button" class="row ${t.s} ${!over&&i===act?'on':''}" data-i="${i}" ${!over&&i===act?'aria-current="true"':''} aria-label="Track ${i+1}: ${aria(title,t)}${f.length?'. '+f.join(', '):''}">
+    <span class="num">${i+1}</span><span class="title">${blanks(title,t,t.d||'',!over&&i===act)}</span><span class="pts">${t.s==='won'?'+'+pts(t):t.s?'Missed':''}</span>${f.length?`<span class="facts">${f.join(' · ')}</span>`:''}</button></li>`}).join('');
+  const p=S.filter(t=>t.s).length;$('ra').setAttribute('r',78-p*9);$('rb').setAttribute('r',43+p*9);
+  $('form').hidden=$('hints').hidden=over;$('end').hidden=!over;
+  if(over){const s=total(cur);$('big').textContent=s+' / 16';
+    $('verdict').textContent=s===16?'Perfect tape. You could have made this one.':s>10?'You clearly owned a tape deck.':s>4?'A few skips, but it plays.':'The tape got chewed. Better luck tomorrow.';
+    $('shareText').textContent=result()}
+  else{const h=S[act].h;$('guess').value=S[act].d||'';$('guess').setAttribute('aria-label',`Title of track ${act+1}, ${aria(T.tracks[act][0],S[act])}`);$('hint').textContent=NEXT[h]||'No hints left';$('worth').textContent=`${4-h} ${h>2?'guess':'guesses'} left`;$('hint').disabled=h>2}
+  $('tapes').innerHTML=TAPES.map((t,i)=>{const s=saved[t.id],z=s&&s.slice(0,4).every(x=>x.s);return `<button data-t="${i}" aria-current="${i===cur}"><span>${t.theme}</span><span>${z?total(i)+'/16':i===today?'Today':dateOf(i)}</span></button>`}).join('');
+}
+function result(){return `Daily Mixtape Beta: ${TAPES[cur].theme}, ${n.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}\n${total(cur)}/16\n`+st(cur).map(t=>'🟧'.repeat(pts(t))+'⬛'.repeat(4-pts(t))).join('\n')}
+function pick(i){act=i;say('');draw()}
+const full=i=>{const t=st(cur)[i];return (t.d||'').length>=open(TAPES[cur].tracks[i][0],t)};
+// Play the next hint. First letters lock cells, so drafts are re-fitted around them.
+function hint(){
+  const S=st(cur),tr=TAPES[cur].tracks,was=S.map((t,i)=>whole(t.d||'',tr[i][0],t));
+  nextHint();
+  S.forEach((t,i)=>{if(!t.s)t.d=cells(tr[i][0],t).map((x,n)=>x.lock?'':was[i][n]).join('').replace(/_.*/,'')});
+}
+// One guess checks every unsolved track.
+function check(){
+  const S=st(cur),tr=TAPES[cur].tracks,h=S.find(t=>!t.s).h;let won=0,kept=0;
+  S.forEach((t,i)=>{if(t.s)return;
+    const a=norm(tr[i][0]),g=whole(t.d||'',tr[i][0],t),had=cells(tr[i][0],t).filter(x=>x.lock).length;
+    t.d='';
+    if(g===a){t.s='won';won++;return}
+    t.k=[...a].flatMap((c,n)=>c===g[n]?[n]:[]);kept+=t.k.length-had;
+    if(h>2)t.s='lost';
+  });
+  if(!done(cur))nextHint();
+  save();
+  if(won){$('tape').classList.remove('spin');void $('tape').getBoundingClientRect();$('tape').classList.add('spin')}
+  if(!done(cur)&&S[act].s)act=S.findIndex(t=>!t.s);
+  draw();
+  say([won?`${won} ${won>1?'tracks':'track'} solved.`:'No tracks solved.',kept?`${kept} correct ${kept>1?'letters stay':'letter stays'}.`:'',h<3?'Now showing '+['all years','all artists','all first letters'][h]+'.':''].filter(Boolean).join(' '));
+  done(cur)?$('share').focus():$('guess').focus();
+}
+function move(step,test){for(let n=1;n<4;n++){const i=(act+step*n+16)%4;if(!st(cur)[i].s&&(!test||test(i))){pick(i);$('guess').focus();return true}}}
+$('hubs').innerHTML=[152,324].map(x=>`<g class="reel"><circle cx="${x}" cy="142" r="27" fill="#fffdf8"/><circle cx="${x}" cy="142" r="17" fill="#2a1420"/>${[0,60,120,180,240,300].map(a=>`<rect x="${x-3}" y="124" width="6" height="9" fill="#fffdf8" transform="rotate(${a} ${x} 142)"/>`).join('')}</g>`).join('');
+$('list').onclick=e=>{const b=e.target.closest('[data-i]');if(!b||st(cur)[b.dataset.i].s)return;pick(+b.dataset.i);$('guess').focus()};
+$('guess').oninput=()=>{const [title]=TAPES[cur].tracks[act],t=st(cur)[act],b=$('guess'),v=fit(b.value,title,t);
+  if(b.value.toLowerCase()!==v)b.value=v;
+  t.d=v;save();say('');document.querySelector('.row.on .title').innerHTML=blanks(title,t,v,true)};
+// A held Enter key must not burn several guesses.
+addEventListener('keydown',e=>{if(e.key==='Enter'&&e.repeat)return e.preventDefault();if(!done(cur)&&/^Arrow(Up|Down)$/.test(e.key)&&e.target===$('guess')){e.preventDefault();move(e.key==='ArrowUp'?-1:1);return}
+  if(done(cur)||e.ctrlKey||e.metaKey||e.altKey||e.target===$('guess'))return;
+  if(/^[a-z0-9]$/i.test(e.key)||e.key==='Backspace')$('guess').focus()});
+$('hint').onclick=()=>{if(st(cur)[act].h<3){hint();save();draw();say('');$('guess').focus()}};
+$('check').onclick=check;
+// Enter goes to the next track with blanks; on a full tape it guesses.
+$('form').onsubmit=e=>{e.preventDefault();if(move(1,i=>!full(i)))return;full(act)?check():say('Press Guess to check the tape.')};
+$('share').onclick=()=>{const b=$('share');Promise.resolve().then(()=>navigator.clipboard.writeText(result())).then(()=>b.textContent='Copied',()=>b.textContent='Select the text below').then(()=>setTimeout(()=>b.textContent='Copy result',2000))};
+$('tapes').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;cur=+b.dataset.t;pick(Math.max(0,st(cur).findIndex(t=>!t.s)));scrollTo(0,0)};
+const start=d=>{if(d&&d.saved){saved=d.saved;act=d.cur===today?d.act:0;if(act>3||st(cur)[act].s)act=Math.max(0,st(cur).findIndex(t=>!t.s));}else act=Math.max(0,st(cur).findIndex(t=>!t.s));draw()};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({saved,cur,act}));
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body></html>
