@@ -102,7 +102,7 @@ label{font-size:15px;color:var(--soft);cursor:pointer;padding:6px 0}
 #end{order:99;padding:18px 20px 22px}
 #end p{margin:0 0 14px}#big{font-size:44px;font-weight:800;line-height:1}
 .acts{display:flex;flex-wrap:wrap;gap:10px}
-#shareText{width:100%;margin-top:12px;border:1px solid var(--line);border-radius:8px;padding:10px;white-space:pre-wrap;font:15px/1.5 Figtree,sans-serif}
+#shareText{width:100%;margin-top:12px;border:1px solid var(--line);border-radius:8px;padding:10px;white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.5 Figtree,sans-serif}
 .box{max-width:1120px;margin:auto;padding:0 16px 48px}
 .box h3{margin:0 0 10px;font-size:20px}
 #tapes{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr))}
@@ -182,7 +182,7 @@ function draw(){
   else{const h=S[act].h;$('guess').value=S[act].d||'';$('guess').setAttribute('aria-label',`Title of track ${act+1}, ${aria(T.tracks[act][0],S[act])}`);$('hint').textContent=NEXT[h]||'No hints left';$('worth').textContent=`${4-h} ${h>2?'guess':'guesses'} left`;$('hint').disabled=h>2}
   $('tapes').innerHTML=TAPES.map((t,i)=>{const s=saved[t.id],z=s&&s.slice(0,4).every(x=>x.s);return `<button data-t="${i}" aria-current="${i===cur}"><span>${t.theme}</span><span>${z?total(i)+'/16':i===today?'Today':dateOf(i)}</span></button>`}).join('');
 }
-function result(){return `Daily Mixtape Beta: ${TAPES[cur].theme}, ${n.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}\n${total(cur)}/16\n`+st(cur).map(t=>'🟧'.repeat(pts(t))+'⬛'.repeat(4-pts(t))).join('\n')}
+function result(){return `Daily Mixtape Beta: ${TAPES[cur].theme}, ${n.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}\nScore ${total(cur)}/16\nhttps://walshp2.github.io/daily-mixtape/`}
 function pick(i){act=i;say('');draw()}
 const full=i=>{const t=st(cur)[i];return (t.d||'').length>=open(TAPES[cur].tracks[i][0],t)};
 // Play the next hint. First letters lock cells, so drafts are re-fitted around them.
