@@ -24,5 +24,5 @@ const TAPES=[
 {id:'change',theme:'Stand up, speak out',tracks:[['Respect','Aretha Franklin',1967],["What's Going On",'Marvin Gaye',1971],['A Change Is Gonna Come','Sam Cooke',1964],['Fight the Power','Public Enemy',1989]]},
 {id:'walk',theme:'Get your steps in',tracks:[['Walk This Way','Aerosmith',1975],['Walk Like an Egyptian','The Bangles',1986],['I Walk the Line','Johnny Cash',1956],['Walk On By','Dionne Warwick',1964]]},
 {id:'jewels',theme:'Jewelry box',tracks:[['Diamonds','Rihanna',2012],['Heart of Gold','Neil Young',1972],['Fields of Gold','Sting',1993],['Lucy in the Sky with Diamonds','The Beatles',1967]]},
-{id:'water',theme:'Just add water',tracks:[['Smoke on the Water','Deep Purple',1972],['Cry Me a River','Justin Timberlake',2002],['Take Me to the River','Al Green',1974],['Bridge over Troubled Water','Simon & Garfunkel',1970]]}
+{id:'water',theme:'Just add water ',tracks:[['Smoke on the Water','Deep Purple',1972],['Cry Me a River','Justin Timberlake',2002],['Take Me to the River','Al Green',1974],['Bridge over Troubled Water','Simon & Garfunkel',1970]]}
 ];
